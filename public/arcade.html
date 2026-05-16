@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-adsense-account" content="ca-pub-2873501315504594">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kukiri Hub — Mini Arcade</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Reset and Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #4361ee;
+      --secondary: #3a0ca3;
+      --accent: #f72585;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --success: #4cc9f0;
+      --warning: #f9c74f;
+      --danger: #f94144;
+      --gray: #6c757d;
+      --light-gray: #e9ecef;
+      --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Loading Screen */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+
+    .loader {
+      text-align: center;
+      color: white;
+    }
+
+    .loader-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Header and Navigation */
+    header {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navwrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 70px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 0.5rem;
+      font-weight: bold;
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 30px;
+      height: 21px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .menu-toggle span {
+      height: 3px;
+      width: 100%;
+      background-color: var(--dark);
+      border-radius: 3px;
+      transition: var(--transition);
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--gray);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+      padding: 0.5rem 0;
+      position: relative;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--primary);
+    }
+
+    nav a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(to right, var(--primary), var(--accent));
+      border-radius: 3px 3px 0 0;
+    }
+
+    .nav-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 98;
+    }
+
+    /* Main Content */
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+
+    /* Grid System */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .card h2 {
+      text-align: left;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+      margin: 0.5rem 0;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .btn.primary:hover {
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn.secondary:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: 0.5rem 1rem;
+    }
+
+    .btn.ghost:hover {
+      background: rgba(67, 97, 238, 0.1);
+    }
+
+    /* Output areas */
+    .output {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: var(--light-gray);
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-grow: 1;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    /* Dice animation */
+    .dice-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100px;
+      margin: 1rem 0;
+    }
+
+    .dice {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      position: relative;
+      transition: transform 0.5s ease;
+    }
+
+    .dice.rolling {
+      animation: rollDice 0.5s ease-in-out infinite;
+    }
+
+    @keyframes rollDice {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(90deg); }
+      50% { transform: rotate(180deg); }
+      75% { transform: rotate(270deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Fortune cookie */
+    .fortune-cookie {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .fortune-cookie .cookie {
+      width: 100%;
+      height: 100%;
+      background: #f9c74f;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .fortune-cookie .cookie:before {
+      content: '';
+      position: absolute;
+      width: 80%;
+      height: 80%;
+      background: #f9c74f;
+      border-radius: 50%;
+      top: 10%;
+      left: 10%;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .fortune-cookie .paper {
+      position: absolute;
+      width: 80%;
+      height: 20px;
+      background: white;
+      top: 50%;
+      left: 10%;
+      transform: translateY(-50%);
+      border-radius: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--dark);
+      transition: height 0.3s ease;
+    }
+
+    .fortune-cookie.open .paper {
+      height: 60px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--dark);
+      color: white;
+      padding: 2rem 1rem;
+      margin-top: 3rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-section h3 {
+      margin-bottom: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: white;
+    }
+
+    .social-media {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .social-icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      transition: var(--transition);
+    }
+
+    .social-icon:hover {
+      background: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Animation for page load */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-in {
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      
+      .col-4 {
+        grid-column: span 3;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+      }
+      
+      nav {
+        position: fixed;
+        top: 70px;
+        right: -100%;
+        height: calc(100vh - 70px);
+        width: 280px;
+        background: white;
+        flex-direction: column;
+        padding: 2rem;
+        transition: right 0.3s ease;
+        z-index: 99;
+        box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+      }
+      
+      nav.active {
+        right: 0;
+      }
+      
+      .nav-overlay.active {
+        display: block;
+      }
+      
+      .col-4, .col-6 {
+        grid-column: span 6;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .grid {
+        grid-template-columns: repeat(1, 1fr);
+      }
+      
+      .col-4, .col-6, .col-3 {
+        grid-column: span 12;
+      }
+      
+      .footer-content {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loader">
+      <div class="loader-icon"><i class="fas fa-gamepad"></i></div>
+      <p>Loading Mini Arcade...</p>
+    </div>
+  </div>
+
+  <!-- Header with Navigation -->
+  <header>
+    <div class="navwrap">
+      <a href="index.html" class="logo">
+        <div class="badge">KH</div>
+        <span>Kukiri Hub</span>
+      </a>
+      <button class="menu-toggle" id="menuToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="mainNav">
+        <a href="index.html"><i class="fas fa-home"></i> Home</a>
+        <a href="game.html"><i class="fas fa-dice"></i> Games</a>
+        <a href="love-calculator.html"><i class="fas fa-heart"></i> Love Calc</a>
+        <a href="joke.html"><i class="fas fa-laugh-squint"></i> Jokes</a>
+        <a href="quiz.html"><i class="fas fa-brain"></i> Quiz</a>
+        <a href="arcade.html" class="active"><i class="fas fa-joystick"></i> Mini Arcade</a>
+        <a href="extra.html"><i class="fas fa-plus-circle"></i> Extras</a>
+      </nav>
+      <div class="nav-overlay" id="navOverlay"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="grid">
+      <section class="card col-4">
+        <h2><i class="fas fa-dice"></i> Dice Roller</h2>
+        <p>Roll virtual dice for your games and activities.</p>
+        <div class="dice-container">
+          <div class="dice" id="dice">?</div>
+        </div>
+        <button class="btn primary" onclick="rollDice()">Roll Dice</button>
+        <div class="output" id="diceOut">Roll result will appear here.</div>
+      </section>
+
+      <section class="card col-4">
+        <h2><i class="fas fa-fire"></i> Truth or Dare</h2>
+        <p>Play the classic Truth or Dare game with friends!</p>
+        <div style="display:flex; gap:10px; flex-wrap: wrap;">
+          <button class="btn primary" onclick="truth()">Truth</button>
+          <button class="btn secondary" onclick="dare()">Dare</button>
+          <button class="btn ghost" onclick="randomToD()">Surprise Me</button>
+        </div>
+        <div class="output" id="todOut">Pick one…</div>
+      </section>
+
+      <section class="card col-4">
+        <h2><i class="fas fa-cookie"></i> Fortune Cookie</h2>
+        <p>Get your fortune from a virtual fortune cookie.</p>
+        <div class="fortune-cookie" id="fortuneCookie" onclick="fortune()">
+          <div class="cookie">
+            <div class="paper">Click me!</div>
+          </div>
+        </div>
+        <div class="output" id="fortuneOut">Your fortune awaits…</div>
+      </section>
+
+      <section class="card col-4">
+        <h2><i class="fas fa-tasks"></i> Daily Challenge</h2>
+        <p>Get a fun challenge to complete today!</p>
+        <button class="btn primary" onclick="challenge()">Get Challenge</button>
+        <div class="output" id="challengeOut">Your challenge awaits...</div>
+      </section>
+
+      <section class="card col-4">
+        <h2><i class="fas fa-coins"></i> Coin Flip</h2>
+        <p>Can't decide? Flip a virtual coin!</p>
+        <div style="text-align: center; margin: 1rem 0;">
+          <div id="coin" style="width: 80px; height: 80px; background: linear-gradient(135deg, #ffd700, #ffaa00); border-radius: 50%; margin: 0 auto; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; font-weight: bold; box-shadow: 0 3px 6px rgba(0,0,0,0.1);">?</div>
+        </div>
+        <button class="btn primary" onclick="flipCoin()">Flip Coin</button>
+        <div class="output" id="coinOut">Heads or Tails?</div>
+      </section>
+
+      <section class="card col-4">
+        <h2><i class="fas fa-random"></i> Random Number</h2>
+        <p>Generate random numbers for games or decisions.</p>
+        <div style="display: flex; gap: 10px; margin: 1rem 0;">
+          <input type="number" id="minNum" value="1" min="1" max="100" style="padding: 0.5rem; border-radius: 5px; border: 1px solid var(--light-gray); width: 80px;">
+          <span style="display: flex; align-items: center;">to</span>
+          <input type="number" id="maxNum" value="10" min="1" max="1000" style="padding: 0.5rem; border-radius: 5px; border: 1px solid var(--light-gray); width: 80px;">
+        </div>
+        <button class="btn primary" onclick="randomNumber()">Generate</button>
+        <div class="output" id="randomOut">Your number will appear here.</div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Kukiri Hub</h3>
+        <p>Your ultimate destination for fun, entertainment, and games.</p>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Links</h3>
+        <div class="footer-links">
+          <a href="privacy-policy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="cookies.html">Cookie Settings</a>
+          <a href="feedback.html">Feedback</a>
+        </div>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Connect With Us</h3>
+        <div class="social-media">
+          <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2024 Fun Hub. All rights reserved.</p>
+    </div>
+  </footer>
+// google adsence
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2873501315504594"
+     crossorigin="anonymous"></script>
+  <script>
+    // Wait for DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize the application
+      initApp();
+    });
+
+    // Initialize the application
+    function initApp() {
+      // Hide loading screen after content is loaded
+      setTimeout(function() {
+        const loadingScreen = document.getElementById('loadingScreen');
+        if (loadingScreen) {
+          loadingScreen.style.opacity = '0';
+          setTimeout(() => loadingScreen.style.display = 'none', 500);
+        }
+      }, 1500);
+
+      // Initialize mobile menu
+      initMobileMenu();
+      
+      // Initialize animations
+      initAnimations();
+    }
+
+    // Mobile menu functionality
+    function initMobileMenu() {
+      const menuToggle = document.getElementById('menuToggle');
+      const mainNav = document.getElementById('mainNav');
+      const navOverlay = document.getElementById('navOverlay');
+      
+      if (menuToggle && mainNav) {
+        menuToggle.addEventListener('click', function() {
+          mainNav.classList.toggle('active');
+          menuToggle.classList.toggle('active');
+          
+          if (navOverlay) {
+            navOverlay.classList.toggle('active');
+          }
+          
+          // Toggle aria-expanded attribute for accessibility
+          const isExpanded = mainNav.classList.contains('active');
+          menuToggle.setAttribute('aria-expanded', isExpanded);
+        });
+      }
+      
+      // Close menu when clicking on overlay
+      if (navOverlay) {
+        navOverlay.addEventListener('click', function() {
+          mainNav.classList.remove('active');
+          menuToggle.classList.remove('active');
+          navOverlay.classList.remove('active');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      }
+      
+      // Close menu when clicking on a nav link
+      const navLinks = document.querySelectorAll('nav a');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          mainNav.classList.remove('active');
+          menuToggle.classList.remove('active');
+          
+          if (navOverlay) {
+            navOverlay.classList.remove('active');
+          }
+          
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Initialize animations
+    function initAnimations() {
+      // Add intersection observer for scroll animations
+      if ('IntersectionObserver' in window) {
+        const animatedElements = document.querySelectorAll('.card');
+        
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate-in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.1
+        });
+        
+        animatedElements.forEach(element => {
+          observer.observe(element);
+        });
+      }
+    }
+
+    // Dice roller function
+    function rollDice() {
+      const dice = document.getElementById('dice');
+      const diceOut = document.getElementById('diceOut');
+      
+      // Add rolling animation
+      dice.classList.add('rolling');
+      dice.textContent = '...';
+      
+      setTimeout(() => {
+        const result = Math.floor(Math.random() * 6) + 1;
+        dice.classList.remove('rolling');
+        dice.textContent = result;
+        
+        // Add visual effect based on result
+        if (result === 6) {
+          dice.style.background = 'linear-gradient(135deg, var(--success), #2a9d8f)';
+          diceOut.innerHTML = `<strong>Critical success!</strong> You rolled a ${result}!`;
+        } else if (result === 1) {
+          dice.style.background = 'linear-gradient(135deg, var(--danger), #e63946)';
+          diceOut.innerHTML = `<strong>Critical fail!</strong> You rolled a ${result}.`;
+        } else {
+          dice.style.background = 'white';
+          diceOut.innerHTML = `You rolled a ${result}.`;
+        }
+      }, 1000);
+    }
+
+    // Truth or Dare functions
+    const truths = [
+      "What's the most embarrassing thing you've ever done?",
+      "Have you ever lied to get out of trouble?",
+      "What's your biggest fear?",
+      "What's the weirdest dream you've ever had?",
+      "Have you ever pretended to be sick to get out of something?",
+      "What's the most trouble you've ever been in?",
+      "What's your most embarrassing childhood memory?",
+      "Have you ever cheated in a game?",
+      "What's the silliest thing you're afraid of?",
+      "What's the most embarrassing song on your playlist?"
+    ];
+
+    const dares = [
+      "Do your best impression of a famous person.",
+      "Sing the chorus of your favorite song loudly.",
+      "Dance like nobody's watching for 30 seconds.",
+      "Tell a joke and make everyone laugh.",
+      "Speak in an accent for the next 5 minutes.",
+      "Do 10 pushups right now.",
+      "Let someone style your hair however they want.",
+      "Try to lick your elbow.",
+      "Act like a chicken for 1 minute.",
+      "Try to say the alphabet backwards."
+    ];
+
+    function truth() {
+      const randomTruth = truths[Math.floor(Math.random() * truths.length)];
+      document.getElementById('todOut').innerHTML = `<strong>TRUTH:</strong> ${randomTruth}`;
+    }
+
+    function dare() {
+      const randomDare = dares[Math.floor(Math.random() * dares.length)];
+      document.getElementById('todOut').innerHTML = `<strong>DARE:</strong> ${randomDare}`;
+    }
+
+    function randomToD() {
+      if (Math.random() > 0.5) {
+        truth();
+      } else {
+        dare();
+      }
+    }
+
+    // Fortune cookie function
+    const fortunes = [
+      "A beautiful, smart, and loving person will be coming into your life.",
+      "A fresh start will put you on your way.",
+      "A golden egg of opportunity falls into your lap this month.",
+      "A smile is your personal welcome mat.",
+      "All your hard work will soon pay off.",
+      "Believe in yourself and others will too.",
+      "Curiosity kills boredom. Nothing can kill curiosity.",
+      "Don't just think, act!",
+      "Every day is a new opportunity. Make the most of it.",
+      "Good things come to those who wait."
+    ];
+
+    function fortune() {
+      const fortuneCookie = document.getElementById('fortuneCookie');
+      const fortuneOut = document.getElementById('fortuneOut');
+      
+      // Add opening animation
+      fortuneCookie.classList.add('open');
+      
+      const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+      fortuneOut.innerHTML = `<strong>Your fortune:</strong> ${randomFortune}`;
+      
+      // Reset after 5 seconds
+      setTimeout(() => {
+        fortuneCookie.classList.remove('open');
+      }, 5000);
+    }
+
+    // Challenge function
+    const challenges = [
+      "Compliment 3 people today.",
+      "Learn 5 words in a new language.",
+      "Take a walk without your phone.",
+      "Try a food you've never eaten before.",
+      "Draw something without looking at references.",
+      "Write a short poem about your day.",
+      "Do 15 minutes of exercise you've never tried.",
+      "Call someone you haven't spoken to in a while.",
+      "Take a photo of something beautiful today.",
+      "Read a chapter of a book you've been putting off."
+    ];
+
+    function challenge() {
+      const randomChallenge = challenges[Math.floor(Math.random() * challenges.length)];
+      document.getElementById('challengeOut').innerHTML = `<strong>Your challenge:</strong> ${randomChallenge}`;
+    }
+
+    // Coin flip function
+    function flipCoin() {
+      const coin = document.getElementById('coin');
+      const coinOut = document.getElementById('coinOut');
+      
+      // Add flipping animation
+      coin.style.transition = 'transform 0.5s ease-in-out';
+      coin.style.transform = 'rotateY(720deg)';
+      
+      setTimeout(() => {
+        const result = Math.random() > 0.5 ? 'HEADS' : 'TAILS';
+        coin.textContent = result === 'HEADS' ? 'H' : 'T';
+        
+        // Add visual effect
+        if (result === 'HEADS') {
+          coin.style.background = 'linear-gradient(135deg, #ffd700, #ffaa00)';
+        } else {
+          coin.style.background = 'linear-gradient(135deg, #e63946, #d90429)';
+        }
+        
+        coinOut.innerHTML = `It's <strong>${result}</strong>!`;
+        
+        // Reset animation
+        setTimeout(() => {
+          coin.style.transition = '';
+          coin.style.transform = '';
+        }, 500);
+      }, 500);
+    }
+
+    // Random number generator
+    function randomNumber() {
+      const min = parseInt(document.getElementById('minNum').value) || 1;
+      const max = parseInt(document.getElementById('maxNum').value) || 10;
+      
+      if (min >= max) {
+        document.getElementById('randomOut').innerHTML = "Minimum must be less than maximum.";
+        return;
+      }
+      
+      const result = Math.floor(Math.random() * (max - min + 1)) + min;
+      document.getElementById('randomOut').innerHTML = `Your random number is: <strong>${result}</strong> (between ${min} and ${max})`;
+    }
+  </script>
+</body>
+</html>

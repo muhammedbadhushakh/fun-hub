@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-adsense-account" content="ca-pub-2873501315504594">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Enhanced Helix Jump</title>
+  <style>
+    :root {
+      --bg: #071022;
+      --darker: #050a18;
+      --card: #0b1630;
+      --accent: #60a5fa;
+      --secondary: #ffd166;
+      --danger: #ff7b7b;
+      --success: #7be3ff;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--darker) 0%, var(--bg) 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    
+    header {
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(7, 16, 34, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .back {
+      background: linear-gradient(135deg, var(--accent) 0%, #2980b9 100%);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    .back:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    
+    .score-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-left: auto;
+    }
+    
+    .score-box {
+      background: rgba(11, 22, 48, 0.8);
+      padding: 8px 15px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .score-box i {
+      color: var(--secondary);
+    }
+    
+    .best-score {
+      background: rgba(96, 165, 250, 0.2);
+    }
+    
+    .best-score i {
+      color: var(--accent);
+    }
+    
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      padding: 20px;
+      height: calc(100% - 70px);
+    }
+    
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      background: linear-gradient(45deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    #gameWrap {
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0a2138, #061425);
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.8);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .controls {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      margin-top: 15px;
+      width: 100%;
+      max-width: 400px;
+    }
+    
+    button {
+      background: linear-gradient(135deg, var(--accent) 0%, #2980b9 100%);
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    
+    .hint {
+      font-size: 14px;
+      color: #adcfe6;
+      text-align: center;
+      flex: 1;
+    }
+    
+    /* Game over overlay */
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 10, 24, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 10;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    .overlay h2 {
+      font-size: 32px;
+      margin-bottom: 15px;
+      color: white;
+    }
+    
+    .overlay p {
+      font-size: 18px;
+      margin-bottom: 25px;
+    }
+    
+    /* Instructions overlay */
+    #instructions {
+      background: rgba(5, 10, 24, 0.95);
+    }
+    
+    .instruction-content {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 300px;
+    }
+    
+    .instruction-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-align: left;
+    }
+    
+    .instruction-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(96, 165, 250, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      header {
+        padding: 12px;
+      }
+      
+      .back {
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+      
+      .score-box {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+      
+      h1 {
+        font-size: 20px;
+      }
+      
+      button {
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+      
+      .hint {
+        font-size: 12px;
+      }
+    }
+    
+    /* Pulse animation for score */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    .pulse {
+      animation: pulse 0.3s ease;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2873501315504594"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <a class="back" href="game.html">
+      <i class="fas fa-arrow-left"></i>
+      Back to Games
+    </a>
+    
+    <div class="score-container">
+      <div class="score-box">
+        <i class="fas fa-star"></i>
+        <span id="scoreLabel">0</span>
+      </div>
+      <div class="score-box best-score">
+        <i class="fas fa-trophy"></i>
+        <span id="bestScoreLabel">0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>🌀 Enhanced Helix Jump</h1>
+    
+    <div id="gameWrap">
+      <canvas id="c" width="360" height="640"></canvas>
+      
+      <div class="overlay" id="gameOverOverlay">
+        <h2>Game Over!</h2>
+        <p>Your score: <span id="finalScore">0</span></p>
+        <button id="restartBtn">
+          <i class="fas fa-redo"></i> Play Again
+        </button>
+      </div>
+      
+      <div class="overlay visible" id="instructions">
+        <h2>How to Play</h2>
+        <div class="instruction-content">
+          <div class="instruction-item">
+            <div class="instruction-icon">↔️</div>
+            <div>Drag to rotate the helix</div>
+          </div>
+          <div class="instruction-item">
+            <div class="instruction-icon">👇</div>
+            <div>Tap to drop the ball faster</div>
+          </div>
+          <div class="instruction-item">
+            <div class="instruction-icon">🎯</div>
+            <div>Guide the ball through the gaps</div>
+          </div>
+        </div>
+        <button id="startButton">
+          <i class="fas fa-play"></i> Start Game
+        </button>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <button id="pauseBtn">
+        <i class="fas fa-pause"></i> Pause
+      </button>
+      <div class="hint">Drag to rotate • Tap to drop faster</div>
+      <button id="soundBtn">
+        <i class="fas fa-volume-up"></i> Sound
+      </button>
+    </div>
+  </main>
+
+  <script>
+    // Helix Jump — enhanced implementation
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width, H = canvas.height;
+
+    // Game parameters
+    const RING_COUNT = 16;
+    const RING_SPACING = 48;
+    const RADIUS = Math.min(W, 300) / 2 * 0.9;
+    const RING_THICK = 18;
+    const HOLE_ANGLE = Math.PI / 3;
+    
+    // Game state
+    let rings = [];
+    let baseY = 0;
+    let rotation = 0;
+    let rotVel = 0;
+    let ball = { x: 0, y: 80, vy: 0, radius: 8 };
+    let gravity = 0.36;
+    let bounceSpeed = -8;
+    let running = true;
+    let score = 0;
+    let bestScore = localStorage.getItem('helixBestScore') || 0;
+    let paused = false;
+    let soundEnabled = true;
+    let lastTimestamp = 0;
+    let animationFrameId;
+    
+    // Visual effects
+    let particles = [];
+    let ballTrail = [];
+    const MAX_TRAIL = 10;
+    
+    // DOM elements
+    const scoreLabel = document.getElementById('scoreLabel');
+    const bestScoreLabel = document.getElementById('bestScoreLabel');
+    const finalScoreElement = document.getElementById('finalScore');
+    const restartBtn = document.getElementById('restartBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const instructionsOverlay = document.getElementById('instructions');
+    const startButton = document.getElementById('startButton');
+    
+    // Initialize best score
+    bestScoreLabel.textContent = bestScore;
+    
+    // Sound effects (simplified for this example)
+    function playSound(type) {
+      if (!soundEnabled) return;
+      
+      // In a real implementation, you would play actual sound files
+      console.log(`Playing sound: ${type}`);
+    }
+    
+    // Create rings
+    function makeRings() {
+      rings = [];
+      for (let i = 0; i < RING_COUNT; i++) {
+        const holeCenter = (Math.random() * Math.PI * 2);
+        rings.push({ 
+          y: H - i * RING_SPACING - 120, 
+          hole: holeCenter,
+          color: i % 2 === 0 ? '#ff7b7b' : '#7be3ff'
+        });
+      }
+    }
+    
+    // Reset game
+    function reset() {
+      baseY = 0;
+      rotation = 0;
+      rotVel = 0;
+      ball = { x: 0, y: 80, vy: 0, radius: 8 };
+      score = 0;
+      running = true;
+      paused = false;
+      particles = [];
+      ballTrail = [];
+      
+      updateScore();
+      makeRings();
+      
+      gameOverOverlay.classList.remove('visible');
+      pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+    }
+    
+    // Update score display
+    function updateScore() {
+      scoreLabel.textContent = score;
+      
+      // Pulse animation when score increases
+      scoreLabel.classList.add('pulse');
+      setTimeout(() => scoreLabel.classList.remove('pulse'), 300);
+      
+      // Update best score if needed
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('helixBestScore', bestScore);
+        bestScoreLabel.textContent = bestScore;
+      }
+    }
+    
+    // Create visual effects
+    function createParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4,
+          radius: Math.random() * 3 + 1,
+          color: color,
+          life: 30 + Math.random() * 30
+        });
+      }
+    }
+    
+    // Update visual effects
+    function updateParticles() {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+      
+      // Update ball trail
+      ballTrail.push({ x: ball.x, y: ball.y });
+      if (ballTrail.length > MAX_TRAIL) {
+        ballTrail.shift();
+      }
+    }
+    
+    // Draw game elements
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      
+      // Draw background gradient
+      const gradient = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H));
+      gradient.addColorStop(0, 'rgba(10, 33, 56, 0.8)');
+      gradient.addColorStop(1, 'rgba(6, 20, 37, 0.8)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, W, H);
+      
+      ctx.save();
+      ctx.translate(W/2, baseY);
+      
+      // Draw ball trail
+      for (let i = 0; i < ballTrail.length; i++) {
+        const point = ballTrail[i];
+        const alpha = i / ballTrail.length;
+        const size = ball.radius * alpha;
+        
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 209, 102, ${alpha * 0.5})`;
+        ctx.fill();
+      }
+      
+      // Draw rings
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i];
+        const y = r.y;
+        
+        // Ring glow effect
+        ctx.shadowColor = r.color;
+        ctx.shadowBlur = 15;
+        
+        // Ring background
+        ctx.globalAlpha = 0.15;
+        ctx.beginPath();
+        ctx.arc(0, y, RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = '#001a27';
+        ctx.fill();
+        
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+        
+        // Draw platform arcs
+        const start = r.hole + rotation;
+        const holeStart = start - HOLE_ANGLE / 2;
+        const holeEnd = start + HOLE_ANGLE / 2;
+        
+        ctx.lineWidth = RING_THICK;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = r.color;
+        
+        // Draw two arc segments (hole between them)
+        ctx.beginPath();
+        ctx.arc(0, y, RADIUS, holeEnd, holeStart + Math.PI * 2, false);
+        ctx.stroke();
+        
+        // Draw inner ring
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.beginPath();
+        ctx.arc(0, y, RADIUS - RING_THICK / 2, 0, Math.PI * 2);
+        ctx.stroke();
+        
+        // Draw outer ring
+        ctx.beginPath();
+        ctx.arc(0, y, RADIUS + RING_THICK / 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      
+      // Draw particles
+      for (const p of particles) {
+        ctx.globalAlpha = p.life / 60;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      
+      // Draw ball with shine effect
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd166';
+      ctx.fill();
+      
+      // Ball shine
+      ctx.beginPath();
+      ctx.arc(ball.x - ball.radius / 3, ball.y - ball.radius / 3, ball.radius / 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.fill();
+      
+      ctx.restore();
+      
+      // Draw UI elements
+      if (paused) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        ctx.fillRect(0, 0, W, H);
+        
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 30px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('PAUSED', W / 2, H / 2);
+      }
+    }
+    
+    // Check for collisions
+    function checkCollision() {
+      for (let i = 0; i < rings.length; i++) {
+        const r = rings[i];
+        const relY = ball.y + baseY - r.y;
+        const dy = Math.abs(relY);
+        
+        if (dy < RING_THICK + 6) {
+          const angle = Math.atan2(ball.y - r.y, ball.x) - rotation - r.hole;
+          const a = ((angle + Math.PI) % (Math.PI * 2)) - Math.PI;
+          
+          if (!(a > -HOLE_ANGLE / 2 && a < HOLE_ANGLE / 2)) {
+            if (ball.vy > 0) {
+              // Collision with ring
+              ball.vy = bounceSpeed * 0.55;
+              ball.y = r.y - RING_THICK - ball.radius - baseY - 2;
+              
+              // Create collision particles
+              createParticles(ball.x, ball.y + baseY, r.color, 15);
+              playSound('collision');
+              
+              if (rings.indexOf(r) < 3) {
+                // Game over
+                running = false;
+                finalScoreElement.textContent = score;
+                setTimeout(() => gameOverOverlay.classList.add('visible'), 500);
+              }
+              return;
+            }
+          } else {
+            // Passed through hole
+            if (ball.vy > 3 && relY > 6) {
+              score++;
+              updateScore();
+              
+              // Create success particles
+              createParticles(ball.x, ball.y + baseY, '#7be3ff', 10);
+              playSound('success');
+              
+              baseY -= RING_SPACING * 0.6;
+              
+              if (baseY < -RING_SPACING) {
+                for (let k = 0; k < rings.length; k++) {
+                  rings[k].y -= baseY;
+                }
+                baseY = 0;
+                
+                const bottom = rings.pop();
+                bottom.y = rings[0].y + RING_SPACING;
+                bottom.hole = Math.random() * Math.PI * 2;
+                rings.unshift(bottom);
+              }
+              return;
+            }
+          }
+        }
+      }
+    }
+    
+    // Update game state
+    function update(timestamp) {
+      if (paused || !running) return;
+      
+      const dt = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+      
+      // Apply gravity
+      ball.vy += gravity;
+      ball.y += ball.vy;
+      
+      // Check if ball is out of bounds
+      if (ball.y - ball.radius > H + 80) {
+        running = false;
+        finalScoreElement.textContent = score;
+        setTimeout(() => gameOverOverlay.classList.add('visible'), 500);
+        return;
+      }
+      
+      // Apply rotation
+      rotation += rotVel;
+      rotVel *= 0.95;
+      
+      // Auto scroll
+      if (ball.y > H * 0.7) {
+        const dy = (ball.y - H * 0.5) * 0.05;
+        baseY -= dy;
+        ball.y -= dy;
+      }
+      
+      // Update particles
+      updateParticles();
+      
+      // Check collisions
+      checkCollision();
+    }
+    
+    // Game loop
+    function gameLoop(timestamp) {
+      update(timestamp);
+      draw();
+      
+      if (running) {
+        animationFrameId = requestAnimationFrame(gameLoop);
+      }
+    }
+    
+    // Input handling
+    function onPointerDown(x) {
+      if (!running) return;
+      
+      dragging = true;
+      lastX = x;
+      lastTime = performance.now();
+      rotVel = 0;
+    }
+    
+    function onPointerMove(x) {
+      if (!dragging || !running || paused) return;
+      
+      const now = performance.now();
+      const dx = x - lastX;
+      const dt = Math.max(1, now - lastTime);
+      
+      const sensitivity = 0.012;
+      rotation += dx * sensitivity;
+      rotVel = (dx / dt) * sensitivity * 16;
+      
+      lastX = x;
+      lastTime = now;
+    }
+    
+    function onPointerUp() {
+      dragging = false;
+      lastX = null;
+    }
+    
+    // Toggle pause
+    function togglePause() {
+      if (!running) return;
+      
+      paused = !paused;
+      pauseBtn.innerHTML = paused ? 
+        '<i class="fas fa-play"></i> Resume' : 
+        '<i class="fas fa-pause"></i> Pause';
+      
+      if (!paused) {
+        lastTimestamp = performance.now();
+        animationFrameId = requestAnimationFrame(gameLoop);
+      }
+    }
+    
+    // Toggle sound
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      soundBtn.innerHTML = soundEnabled ? 
+        '<i class="fas fa-volume-up"></i> Sound' : 
+        '<i class="fas fa-volume-mute"></i> Sound';
+    }
+    
+    // Initialize game
+    function init() {
+      resizeCanvas();
+      reset();
+      
+      // Event listeners
+      restartBtn.addEventListener('click', () => {
+        reset();
+        animationFrameId = requestAnimationFrame(gameLoop);
+      });
+      
+      pauseBtn.addEventListener('click', togglePause);
+      soundBtn.addEventListener('click', toggleSound);
+      
+      startButton.addEventListener('click', () => {
+        instructionsOverlay.classList.remove('visible');
+        animationFrameId = requestAnimationFrame(gameLoop);
+      });
+      
+      // Input handlers
+      canvas.addEventListener('mousedown', (e) => {
+        onPointerDown(e.clientX);
+        window.addEventListener('mousemove', mouseMoveHandler);
+        window.addEventListener('mouseup', mouseUpHandler);
+      });
+      
+      canvas.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        onPointerDown(t.clientX);
+      });
+      
+      canvas.addEventListener('touchmove', (e) => {
+        const t = e.touches[0];
+        onPointerMove(t.clientX);
+        e.preventDefault();
+      }, { passive: false });
+      
+      canvas.addEventListener('touchend', () => onPointerUp());
+      
+      // Quick drop on click/tap
+      canvas.addEventListener('click', () => {
+        if (running && !paused) {
+          ball.vy += 3.6;
+          playSound('drop');
+        }
+      });
+      
+      // Double-tap for stronger drop
+      let lastTap = 0;
+      canvas.addEventListener('touchend', (e) => {
+        const t = performance.now();
+        if (t - lastTap < 300 && running && !paused) {
+          ball.vy += 6;
+          playSound('drop');
+        }
+        lastTap = t;
+      });
+      
+      // Handle window resize
+      window.addEventListener('resize', resizeCanvas);
+    }
+    
+    // Resize canvas
+    function resizeCanvas() {
+      W = canvas.width = Math.min(400, Math.floor(window.innerWidth - 40));
+      H = canvas.height = Math.floor(window.innerHeight - 170);
+      
+      if (H < 520) H = canvas.height = 520;
+    }
+    
+    // Start the game
+    init();
+  </script>
+</body>
+</html>

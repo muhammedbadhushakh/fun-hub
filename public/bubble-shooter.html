@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-adsense-account" content="ca-pub-2873501315504594">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bubble Shooter</title>
+<style>
+  body{margin:0;font-family:system-ui;background:#0a1720;color:#fff;display:flex;flex-direction:column;min-height:100vh}
+  header{padding:10px}
+  a.back{display:inline-block;padding:8px 12px;background:#072033;border-radius:8px;color:#fff;text-decoration:none}
+  main{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+  canvas{background:#00111f;border-radius:8px;max-width:92vw;display:block}
+  .controls{display:flex;gap:8px}
+  button{padding:8px 12px;border-radius:8px;border:0;background:#60a5fa;color:#042033}
+  #msg{color:#9dd}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2873501315504594"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+  <header><a class="back" href="game.html">⬅ Back to Games</a></header>
+  <main>
+    <h1>🔴 Bubble Shooter</h1>
+    <canvas id="bsCanvas" width="360" height="480"></canvas>
+    <div class="controls">
+      <button id="start">Start</button>
+      <div id="msg">Click/Tap to shoot bubbles</div>
+    </div>
+  </main>
+<footer>
+  <p>&copy; 2024 Fun Hub. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="cookies.html">Cookie Settings</a>
+    <a href="feedback.html">Feedback</a>
+  </div>
+  <div class="social-media">
+    <a href="#" class="social-icon">F</a>
+    <a href="#" class="social-icon">T</a>
+    <a href="#" class="social-icon">I</a>
+  </div>
+</footer>
+<script>
+const canvas=document.getElementById('bsCanvas');
+const ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height;
+const radius=14, cols=Math.floor(W/(radius*2)), rows=8;
+let grid=[], shooter={x:W/2,y:H-30,color:null,dx:0,dy:0,shooting:false}, colors=['red','lime','yellow','cyan','magenta'];
+let playing=false;
+
+function initGrid(){
+  grid=[];
+  for(let r=0;r<rows;r++){
+    grid[r]=[];
+    for(let c=0;c<cols;c++){
+      if(Math.random()<0.6) grid[r][c]=colors[Math.floor(Math.random()*colors.length)];
+      else grid[r][c]=null;
+    }
+  }
+}
+function drawGrid(){
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    if(grid[r][c]){
+      ctx.beginPath();
+      ctx.arc(c*radius*2+radius, r*radius*2+radius, radius,0,Math.PI*2);
+      ctx.fillStyle=grid[r][c]; ctx.fill();
+    }
+  }
+}
+function newShooter(){
+  shooter.color=colors[Math.floor(Math.random()*colors.length)];
+  shooter.x=W/2; shooter.y=H-30; shooter.shooting=false;
+}
+function drawShooter(){
+  ctx.beginPath(); ctx.arc(shooter.x,shooter.y,radius,0,Math.PI*2);
+  ctx.fillStyle=shooter.color; ctx.fill();
+}
+function step(){
+  if(!playing) return;
+  ctx.clearRect(0,0,W,H);
+  drawGrid(); drawShooter();
+  if(shooter.shooting){
+    shooter.x+=shooter.dx; shooter.y+=shooter.dy;
+    if(shooter.x<radius||shooter.x>W-radius) shooter.dx*=-1;
+    // check collision
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      if(grid[r][c]){
+        let cx=c*radius*2+radius, cy=r*radius*2+radius;
+        let dx=shooter.x-cx, dy=shooter.y-cy;
+        if(Math.sqrt(dx*dx+dy*dy)<radius*2){
+          // place shooter bubble here
+          let nr=Math.floor((shooter.y)/(radius*2));
+          let nc=Math.floor(shooter.x/(radius*2));
+          if(nr>=0 && nr<rows && nc>=0 && nc<cols){
+            grid[nr][nc]=shooter.color;
+          }
+          newShooter();
+        }
+      }
+    }
+    if(shooter.y<radius*2){ newShooter(); }
+  }
+  requestAnimationFrame(step);
+}
+canvas.addEventListener('click', e=>{
+  if(!playing) return;
+  if(!shooter.shooting){
+    const rect=canvas.getBoundingClientRect();
+    const tx=e.clientX-rect.left, ty=e.clientY-rect.top;
+    const dx=tx-shooter.x, dy=ty-shooter.y;
+    const mag=Math.sqrt(dx*dx+dy*dy);
+    shooter.dx=dx/mag*5; shooter.dy=dy/mag*5;
+    shooter.shooting=true;
+  }
+});
+document.getElementById('start').addEventListener('click', ()=>{
+  initGrid(); newShooter(); playing=true; step();
+});
+ctx.fillStyle='white'; ctx.fillText('Press Start',140,240);
+</script>
+</body>
+</html>
